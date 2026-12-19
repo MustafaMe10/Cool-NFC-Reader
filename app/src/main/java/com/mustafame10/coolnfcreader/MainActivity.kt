@@ -17,6 +17,8 @@ import android.widget.ScrollView
 import android.widget.TextView
 import java.nio.charset.Charset
 import java.util.Locale
+import java.text.SimpleDateFormat
+import java.util.Date
 
 class MainActivity : Activity(), NfcAdapter.ReaderCallback {
 
@@ -326,6 +328,7 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
     }
 
     private fun showDetails(details: ScanDetails) {
+        rememberScan(details)
         resultArea.removeAllViews()
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -363,6 +366,32 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
             addSection("PAYMENT CARD PRIVACY")
             addInfoRow("Available", "Network and public application identification")
             addInfoRow("Not accessed", "Full card number, expiry date, PIN and security data")
+        }
+        showHistory()
+    }
+
+    private fun rememberScan(details: ScanDetails) {
+        val prefs = getSharedPreferences("cool_nfc_history", MODE_PRIVATE)
+        val oldItems = prefs.getString("items", "").orEmpty()
+            .lines()
+            .filter { it.isNotBlank() }
+        val entry = "${System.currentTimeMillis()}|${details.cardBrand ?: details.title}"
+        prefs.edit().putString("items", (listOf(entry) + oldItems).take(5).joinToString("\n")).apply()
+    }
+
+    private fun showHistory() {
+        val items = getSharedPreferences("cool_nfc_history", MODE_PRIVATE)
+            .getString("items", "").orEmpty()
+            .lines()
+            .filter { it.isNotBlank() }
+        if (items.isEmpty()) return
+        addSection("RECENT SCANS")
+        items.forEach { item ->
+            val parts = item.split("|", limit = 2)
+            val timestamp = parts.firstOrNull()?.toLongOrNull() ?: return@forEach
+            val name = parts.getOrNull(1) ?: "NFC scan"
+            val date = SimpleDateFormat("MMM d • HH:mm", Locale.getDefault()).format(Date(timestamp))
+            addInfoRow(name, date)
         }
     }
 

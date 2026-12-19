@@ -30,3 +30,6 @@ The Android emulator cannot scan physical NFC cards. Device support and the info
 - UI: Android Views
 - Minimum Android version: Android 6.0 (API 23)
 - Target SDK: 36
+
+
+Build workflow is configured to run on pushes to `main` and manual dispatch.

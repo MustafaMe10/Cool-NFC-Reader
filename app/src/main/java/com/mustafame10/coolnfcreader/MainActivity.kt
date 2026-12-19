@@ -7,6 +7,8 @@ import android.nfc.NdefMessage
 import android.nfc.tech.IsoDep
 import android.nfc.tech.Ndef
 import android.os.Bundle
+import android.os.Build
+import android.view.WindowInsets
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -76,6 +78,13 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(22), dp(20), dp(22), dp(24))
             setBackgroundColor(bg)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            root.setOnApplyWindowInsetsListener { view, insets ->
+                val bars = insets.getInsets(WindowInsets.Type.systemBars())
+                view.setPadding(dp(22), bars.top + dp(20), dp(22), bars.bottom + dp(24))
+                insets
+            }
         }
 
         val scroll = ScrollView(this).apply {
